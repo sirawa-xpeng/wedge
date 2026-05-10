@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "419896124357",
+    "project_id": "com-example-wedge-f74a8",
+    "storage_bucket": "com-example-wedge-f74a8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:419896124357:android:99fff4c83ca5c6db8561ac",
+        "android_client_info": {
+          "package_name": "com.example.wedge"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAqTuMhgxubCVASbL5jgWvFYXWnV4azjdo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
