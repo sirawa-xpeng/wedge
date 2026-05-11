@@ -35,7 +35,8 @@ fun ProfileScreen(
     onDashboardClick: () -> Unit = {},
     onRevampClick: () -> Unit = {},
     onAddClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    onActivityClick: () -> Unit = {}
 ) {
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -97,7 +98,8 @@ fun ProfileScreen(
             BottomNavigationMock(
                 onDashboardClick = onDashboardClick,
                 onRevampClick = onRevampClick,
-                onAddClick = onAddClick
+                onAddClick = onAddClick,
+                onActivityClick = onActivityClick
             )
         }
     ) { innerPadding ->
@@ -417,7 +419,8 @@ fun ProfileListItem(item: ProfileItem) {
 fun BottomNavigationMock(
     onDashboardClick: () -> Unit = {},
     onRevampClick: () -> Unit = {},
-    onAddClick: () -> Unit = {}
+    onAddClick: () -> Unit = {},
+    onActivityClick: () -> Unit = {}
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -451,7 +454,7 @@ fun BottomNavigationMock(
                 Icon(Icons.Default.Add, contentDescription = "Add")
             }
 
-            BottomNavItem("Activity", Icons.Default.SwapHoriz, false)
+            BottomNavItem("Activity", Icons.Default.SwapHoriz, false, onClick = onActivityClick)
             BottomNavItem("Profile", Icons.Default.Person, true)
         }
     }

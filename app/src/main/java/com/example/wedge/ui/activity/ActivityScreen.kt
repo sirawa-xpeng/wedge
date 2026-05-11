@@ -1,6 +1,5 @@
 package com.example.wedge.ui.activity
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,7 +33,7 @@ data class ActivityItem(
     val category: String,
     val timestamp: Long,
     val status: ActivityStatus = ActivityStatus.COMPLETED,
-    val isIncome: Boolean = false
+    val isIncome: Boolean = false,
 )
 
 enum class ActivityStatus {
@@ -53,7 +52,7 @@ fun ActivityScreen(
     val allActivities = remember { getMockActivities() }
     var selectedFilter by remember { mutableStateOf("All") }
     var searchQuery by remember { mutableStateOf("") }
-    var isSearchActive by remember { mutableStateOf(false) }
+    var isSearchActive by remember { mutableStateOf(value = false) }
     var selectedActivity by remember { mutableStateOf<ActivityItem?>(null) }
     var showFilterMenu by remember { mutableStateOf(false) }
 
@@ -63,7 +62,7 @@ fun ActivityScreen(
     val filteredActivities = remember(selectedFilter, searchQuery) {
         allActivities.filter { activity ->
             val matchesFilter = when (selectedFilter) {
-                "Sent" -> !activity.isIncome && activity.status == ActivityStatus.COMPLETED
+                "Sent" -> (!activity.isIncome) && (activity.status == ActivityStatus.COMPLETED)
                 "Received" -> activity.isIncome
                 "Pending" -> activity.status == ActivityStatus.PENDING
                 else -> true

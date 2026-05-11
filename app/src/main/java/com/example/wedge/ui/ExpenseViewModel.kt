@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.wedge.WedgeApplication
 import com.example.wedge.data.Expense
 import com.example.wedge.data.ExpenseDao
+import com.example.wedge.data.repository.FirestoreRepository
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.content
@@ -15,7 +16,10 @@ import kotlinx.coroutines.launch
 
 data class ChatMessage(val text: String, val isUser: Boolean)
 
-class ExpenseViewModel(private val expenseDao: ExpenseDao) : ViewModel() {
+class ExpenseViewModel(
+    private val expenseDao: ExpenseDao,
+    private val firestoreRepository: FirestoreRepository = FirestoreRepository()
+) : ViewModel() {
 
     private val generativeModel = Firebase.ai.generativeModel(
         modelName = "gemini-flash-latest",
@@ -39,6 +43,20 @@ class ExpenseViewModel(private val expenseDao: ExpenseDao) : ViewModel() {
             initialValue = emptyList()
         )
 
+    init {
+        // Sync Firestore to Room on startup
+        viewModelScope.launch {
+            try {
+                val remoteExpenses = firestoreRepository.getAllExpenses()
+                if (remoteExpenses.isNotEmpty()) {
+                    remoteExpenses.forEach { expenseDao.insertExpense(it) }
+                }
+            } catch (e: Exception) {
+                // Silently fail or log for crashlytics
+            }
+        }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -60,7 +78,16 @@ class ExpenseViewModel(private val expenseDao: ExpenseDao) : ViewModel() {
                 date = System.currentTimeMillis(),
                 category = category
             )
-            expenseDao.insertExpense(expense)
+            // Save to Local Room
+            val id = expenseDao.insertExpense(expense).toInt()
+            val expenseWithId = expense.copy(id = id)
+            
+            // Sync to Firestore
+            try {
+                firestoreRepository.saveExpense(expenseWithId)
+            } catch (e: Exception) {
+                // Handle sync error (e.g., store for later sync)
+            }
         }
     }
 

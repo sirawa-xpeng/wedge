@@ -2,9 +2,7 @@ package com.example.wedge.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.Query
+import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "expenses")
@@ -22,6 +20,6 @@ interface ExpenseDao {
     @Query("SELECT * FROM expenses ORDER BY date DESC")
     fun getAllExpenses(): Flow<List<Expense>>
 
-    @Insert
-    suspend fun insertExpense(expense: Expense)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertExpense(expense: Expense): Long
 }

@@ -50,7 +50,7 @@ val mockLoans = listOf(
     LoanItem(1, "Personal Loan", "150,000", "KCB Bank", "2024-02-10", "2024-08-10", "3 days before", "Active"),
     LoanItem(2, "Business Loan", "500,000", "Faulu Kenya", "2024-01-15", "2025-01-15", "7 days before", "Active"),
     LoanItem(3, "M-Pesa Fuliza", "35,000", "Safaricom", "2024-03-05", "2024-06-05", "1 day before", "Pending"),
-    LoanItem(4, "Credit Card Debt", "75,000", "Standard Chartered", "2024-02-20", "2024-07-20", "5 days before", "Active")
+    LoanItem(4, "Credit Card Debt", "75,000", "Standard Chartered", "2024-02-20", "2024-07-20", "5 days before", "Active"),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,7 +59,8 @@ fun RevampScreen(
     onBackClick: () -> Unit,
     onDashboardClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
-    onAddClick: () -> Unit = {}
+    onAddClick: () -> Unit = {},
+    onActivityClick: () -> Unit = {}
 ) {
     Scaffold(
         containerColor = DarkBg,
@@ -95,7 +96,8 @@ fun RevampScreen(
             BottomNavigationMock(
                 onDashboardClick = onDashboardClick,
                 onProfileClick = onProfileClick,
-                onAddClick = onAddClick
+                onAddClick = onAddClick,
+                onActivityClick = onActivityClick
             )
         }
     ) { innerPadding ->
@@ -373,7 +375,8 @@ fun DisciplineCard(title: String, icon: ImageVector, modifier: Modifier = Modifi
 fun BottomNavigationMock(
     onDashboardClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
-    onAddClick: () -> Unit = {}
+    onAddClick: () -> Unit = {},
+    onActivityClick: () -> Unit = {}
 ) {
     Surface(
         color = CardBg,
@@ -386,7 +389,7 @@ fun BottomNavigationMock(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            BottomNavItem("Dashboard", Icons.Default.Home, false, onClick = onDashboardClick)
+            BottomNavItem("Dashboard", Icons.Default.Home, isSelected = false, onClick = onDashboardClick)
             BottomNavItem("Loans", Icons.AutoMirrored.Filled.Assignment, true)
             
             FloatingActionButton(
@@ -399,7 +402,7 @@ fun BottomNavigationMock(
                 Icon(Icons.Default.Add, contentDescription = "Add")
             }
             
-            BottomNavItem("Activity", Icons.Default.SwapHoriz, false)
+            BottomNavItem("Activity", Icons.Default.SwapHoriz, false, onClick = onActivityClick)
             BottomNavItem("Profile", Icons.Default.Person, false, onClick = onProfileClick)
         }
     }

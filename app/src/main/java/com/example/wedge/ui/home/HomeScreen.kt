@@ -2,6 +2,7 @@ package com.example.wedge.ui.home
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -9,6 +10,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -45,7 +48,8 @@ fun HomeScreen(
     onAddExpenseClick: () -> Unit,
     onRevampClick: () -> Unit,
     onChatClick: () -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+    onActivityClick: () -> Unit = {},
 ) {
     val expenses by viewModel.expenses.collectAsState()
     val aiInsight by viewModel.aiInsight.collectAsState()
@@ -59,6 +63,7 @@ fun HomeScreen(
         onRevampClick = onRevampClick,
         onChatClick = onChatClick,
         onProfileClick = onProfileClick,
+        onActivityClick = onActivityClick,
         onAnalyzeClick = { viewModel.getAIInsights() }
     )
 }
@@ -73,6 +78,7 @@ fun HomeScreenContent(
     onRevampClick: () -> Unit,
     onChatClick: () -> Unit,
     onProfileClick: () -> Unit,
+    onActivityClick: () -> Unit = {},
     onAnalyzeClick: () -> Unit
 ) {
     Surface(
@@ -243,17 +249,57 @@ fun HomeScreenContent(
             }
         }
         
-        // Floating Action Button
-        Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.BottomEnd) {
-            FloatingActionButton(
-                onClick = onAddExpenseClick,
-                containerColor = BlueAccent,
-                contentColor = TextWhite,
-                shape = CircleShape
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
+        // Navigation / FAB
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Floating Action Button
+            Box(modifier = Modifier.fillMaxSize().padding(24.dp).padding(bottom = 60.dp), contentAlignment = Alignment.BottomEnd) {
+                FloatingActionButton(
+                    onClick = onAddExpenseClick,
+                    containerColor = BlueAccent,
+                    contentColor = TextWhite,
+                    shape = CircleShape
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Add")
+                }
+            }
+
+            // Bottom Navigation
+            Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                Surface(
+                    color = CardBg,
+                    shadowElevation = 8.dp
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp, top = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceAround,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        HomeBottomNavItem("Dashboard", Icons.Default.Home, isSelected = true)
+                        HomeBottomNavItem("Loans", Icons.AutoMirrored.Filled.Assignment, isSelected = false, onClick = onRevampClick)
+                        
+                        Spacer(modifier = Modifier.width(56.dp)) // Space for FAB-like area if needed, or just padding
+                        
+                        HomeBottomNavItem("Activity", Icons.Default.SwapHoriz, isSelected = false, onClick = onActivityClick)
+                        HomeBottomNavItem("Profile", Icons.Default.Person, isSelected = false, onClick = onProfileClick)
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+fun HomeBottomNavItem(label: String, icon: ImageVector, isSelected: Boolean, onClick: () -> Unit = {}) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally, 
+        modifier = Modifier
+            .width(80.dp)
+            .clickable { onClick() }
+    ) {
+        Icon(icon, contentDescription = null, tint = if (isSelected) BlueAccent else TextGrey, modifier = Modifier.size(24.dp))
+        Text(label, fontSize = 9.sp, color = if (isSelected) BlueAccent else TextGrey)
     }
 }
 
